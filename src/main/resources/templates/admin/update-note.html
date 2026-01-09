@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier Note - Admin Centre Formation</title>
+    <th:block th:replace="~{admin/layout :: head(title='Modifier Note')}"></th:block>
+</head>
+
+<body>
+<th:block th:replace="~{admin/layout :: body}">
+<div th:fragment="content">
+
+    <!-- Page Header -->
+    <div class="page-header card fade-in-slide">
+        <div class="header-content">
+            <div class="header-title">
+                <h1><i class="bi bi-pencil-square me-2"></i>Modifier la note</h1>
+                <p>Mettre à jour la note de l'étudiant</p>
+            </div>
+            <div class="header-stats">
+                <a th:href="@{/admin/notes}" class="btn btn-outline-secondary btn-modern">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Retour
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div th:if="${success}" class="alert alert-success alert-modern fade-in-slide">
+        <i class="bi bi-check-circle-fill"></i>
+        <div>
+            <strong>Succès !</strong>
+            <span th:text="${success}"></span>
+        </div>
+        <button type="button" class="alert-close" data-bs-dismiss="alert">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-modern fade-in-slide">
+        <i class="bi bi-x-circle-fill"></i>
+        <div>
+            <strong>Erreur !</strong>
+            <span th:text="${error}"></span>
+        </div>
+        <button type="button" class="alert-close" data-bs-dismiss="alert">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="card form-card-modern fade-in-slide">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">
+                <i class="bi bi-journal-text me-2"></i>Détails de la note
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <form th:action="@{/admin/notes/modifier/{id}(id=${note.id})}"
+                  th:object="${note}" method="post">
+
+                <input type="hidden" th:field="*{id}">
+
+                <!-- Infos générales -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Étudiant</label>
+                        <input type="text"
+                               class="form-control bg-light"
+                               th:value="${note.etudiantNom}"
+                               readonly disabled>
+                        <div class="form-text text-muted">
+                            <small>Étudiant concerné</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Cours</label>
+                        <input type="text"
+                               class="form-control bg-light"
+                               th:value="${note.coursTitre}"
+                               readonly disabled>
+                        <div class="form-text text-muted">
+                            <small>Matière évaluée</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Note -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Note</label>
+                        <input type="number"
+                               step="0.01"
+                               min="0"
+                               max="20"
+                               th:field="*{valeur}"
+                               class="form-control"
+                               required>
+                        <div class="form-text text-muted">
+                            <small>Valeur entre 0 et 20</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Date d'évaluation</label>
+                        <input type="date"
+                               th:field="*{dateEvaluation}"
+                               class="form-control">
+                        <div class="form-text text-muted">
+                            <small>Date de l'examen</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-outline-secondary btn-modern">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Enregistrer
+                            </button>
+                            <a th:href="@{/admin/notes}" class="btn btn-outline-secondary btn-modern">
+                                <i class="bi bi-x-circle me-2"></i>
+                                Annuler
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Avertissement -->
+
+
+    <!-- Script alert -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.alert-close').forEach(button => {
+                button.addEventListener('click', function () {
+                    const alert = this.closest('.alert');
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateX(100px)';
+                    setTimeout(() => alert.style.display = 'none', 300);
+                });
+            });
+
+            setTimeout(() => {
+                document.querySelectorAll('.alert').forEach(alert => {
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateX(100px)';
+                    setTimeout(() => alert.style.display = 'none', 300);
+                });
+            }, 5000);
+        });
+    </script>
+
+</div>
+</th:block>
+</body>
+</html>

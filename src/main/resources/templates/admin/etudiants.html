@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Étudiants - Admin Centre Formation</title>
+    <th:block th:replace="~{admin/layout :: head(title='Étudiants')}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{admin/layout :: body}">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="page-header card fade-in-slide">
+                <div class="header-content">
+                    <div class="header-title">
+                        <h1><i class="bi bi-people me-2"></i>Gestion des Étudiants</h1>
+                        <p>Administrez et gérez les étudiants du centre de formation</p>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stats-badge">
+                            <i class="bi bi-people-fill"></i>
+                            <span th:if="${etudiants != null}" th:text="${etudiants.size() + ' étudiant(s)'}">
+                                0 étudiant(s)
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages de succès -->
+            <div th:if="${param.success}" class="alert alert-success alert-modern fade-in-slide">
+                <i class="bi bi-check-circle-fill"></i>
+                <div>
+                    <strong>Succès !</strong>
+                    <span th:if="${param.success == 'ajout'}">Étudiant ajouté avec succès !</span>
+                    <span th:if="${param.success == 'modification'}">Étudiant modifié avec succès !</span>
+                    <span th:if="${param.success == 'suppression'}">Étudiant supprimé avec succès !</span>
+                </div>
+                <button type="button" class="alert-close" data-bs-dismiss="alert">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <!-- Formulaire d'ajout -->
+            <div class="card form-card-modern fade-in-slide">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-person-plus me-2"></i>Ajouter un nouvel étudiant</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/etudiants/ajouter}" th:object="${etudiant}" method="post">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label class="form-label">Matricule</label>
+                                <input type="text" th:field="*{matricule}" 
+                                       class="form-control" 
+                                       placeholder="MAT001" 
+                                       required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Nom</label>
+                                <input type="text" th:field="*{nom}" 
+                                       class="form-control" 
+                                       placeholder="Nom" 
+                                       required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Prénom</label>
+                                <input type="text" th:field="*{prenom}" 
+                                       class="form-control" 
+                                       placeholder="Prénom" 
+                                       required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" th:field="*{email}" 
+                                       class="form-control" 
+                                       placeholder="email@iit.tn" 
+                                       required>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Groupe</label>
+                                <select th:field="*{groupeId}" class="form-select" required>
+                                    <option value="">Sélectionner un groupe</option>
+                                    <option th:each="groupe : ${groupes}" 
+                                            th:value="${groupe.id}" 
+                                            th:text="${groupe.nom}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary btn-modern">
+                                    <i class="bi bi-plus-circle me-2"></i>
+                                    Ajouter l'étudiant
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Recherche -->
+            <div class="card search-card-modern fade-in-slide">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Rechercher un étudiant</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/etudiants/rechercher}" method="get" class="row g-3 align-items-center">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" name="nom" 
+                                       class="form-control" 
+                                       placeholder="Rechercher par nom, prénom ou matricule..." 
+                                       th:value="${recherche}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary btn-modern">
+                                    <i class="bi bi-search me-2"></i>
+                                    Rechercher
+                                </button>
+                                <a th:href="@{/admin/etudiants}" class="btn btn-outline-secondary btn-modern">
+                                    <i class="bi bi-arrow-clockwise me-2"></i>
+                                    Reset
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tableau des étudiants -->
+            <div class="card table-card-modern fade-in-slide">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i> Liste des étudiants</h5>
+                    <div class="badge bg-primary" th:if="${etudiants != null}" 
+                         th:text="${etudiants.size() + ' étudiant(s)'}">
+                        0 étudiant(s)
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${etudiants == null or etudiants.empty}" class="text-center py-5">
+                        <i class="bi bi-people display-1 text-muted"></i>
+                        <p class="h5 text-muted mt-3">Aucun étudiant trouvé</p>
+                        <p class="text-muted">Ajoutez le premier étudiant en utilisant le formulaire ci-dessus</p>
+                    </div>
+                    
+                    <div th:unless="${etudiants == null or etudiants.empty}" class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Étudiant</th>
+                                    <th>Matricule</th>
+                                    <th>Email</th>
+                                    <th>Date inscription</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="etudiant : ${etudiants}">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                          
+                                            <div>
+                                                <strong th:text="${etudiant.nom + ' ' + etudiant.prenom}"></strong>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info" th:text="${etudiant.matricule}"></span>
+                                    </td>
+                                    <td th:text="${etudiant.email}"></td>
+                                    <td>
+                                        <span class="badge bg-info" th:text="${etudiant.dateInscription}"></span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a th:href="@{/admin/etudiants/modifier/{id}(id=${etudiant.id})}" 
+                                               class="btn btn-sm btn-warning">
+                                                <i class="bi bi-pencil me-1"></i>
+                                            </a>
+                                            <a th:href="@{/admin/etudiants/supprimer/{id}(id=${etudiant.id})}" 
+                                               class="btn btn-sm btn-danger" 
+                                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet étudiant ?')">
+                                                <i class="bi bi-trash me-1"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Script pour le dismiss des alertes -->
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    // Fermeture des alertes
+                    document.querySelectorAll('.alert-close').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const alert = this.closest('.alert');
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => {
+                                alert.style.display = 'none';
+                            }, 300);
+                        });
+                    });
+                    
+                    // Auto-dismiss après 5 secondes
+                    setTimeout(() => {
+                        document.querySelectorAll('.alert').forEach(alert => {
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => {
+                                alert.style.display = 'none';
+                            }, 300);
+                        });
+                    }, 5000);
+                });
+            </script>
+        </div>
+    </th:block>
+</body>
+</html>

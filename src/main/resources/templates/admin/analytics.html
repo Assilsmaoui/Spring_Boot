@@ -1,0 +1,168 @@
+ <div th:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Statistiques - Centre de formation</h1>
+        <div class="text-muted">Aujourd'hui : <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy')}"></span></div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header">Taux de réussite d’un cours (chiffre)</div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label">Cours</label>
+                    <select class="form-select" id="courseSelect">
+                        <option value="">Sélectionner un cours...</option>
+                        <option th:each="c : ${coursList}" th:value="${c.code}" th:text="${c.titre}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded" style="background: rgba(46, 204, 113, 0.12); border: 1px solid rgba(46,204,113,0.25);">
+                        <div class="text-muted small">Taux de réussite</div>
+                        <div class="h3 mb-0 fw-bold" id="courseSuccessRate">—</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-4 col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header">Inscriptions par statut (Pie)</div>
+                <div class="card-body">
+                    <canvas id="statusPie"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-8 col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header">Inscriptions par jour (Line)</div>
+                <div class="card-body">
+                    <canvas id="inscriptionsLine"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header">Inscriptions par statut (Bar)</div>
+                <div class="card-body">
+                    <canvas id="statusBar"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header">Taux de réussite par cours (notes ≥ 10/20)</div>
+                <div class="card-body">
+                    <canvas id="successByCourseBar"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script th:inline="javascript">
+        const statusCounts = /*[[${inscriptionsByStatus}]]*/ {};
+        const inscriptionsLastDays = /*[[${inscriptionsLastDays}]]*/ {};
+        const successRateByCourse = /*[[${successRateByCourse}]]*/ {};
+
+        const statusLabels = Object.keys(statusCounts);
+        const statusValues = Object.values(statusCounts);
+
+        new Chart(document.getElementById('statusPie'), {
+            type: 'pie',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusValues,
+                    backgroundColor: ['#f39c12', '#2ecc71', '#e74c3c']
+                }]
+            }
+        });
+
+        new Chart(document.getElementById('statusBar'), {
+            type: 'bar',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    label: 'Inscriptions',
+                    data: statusValues,
+                    backgroundColor: ['rgba(243,156,18,0.8)', 'rgba(46,204,113,0.8)', 'rgba(231,76,60,0.8)']
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        new Chart(document.getElementById('inscriptionsLine'), {
+            type: 'line',
+            data: {
+                labels: Object.keys(inscriptionsLastDays),
+                datasets: [{
+                    label: 'Inscriptions',
+                    data: Object.values(inscriptionsLastDays),
+                    borderColor: '#3498db',
+                    backgroundColor: 'rgba(52,152,219,0.15)',
+                    fill: true,
+                    tension: 0.35
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        new Chart(document.getElementById('successByCourseBar'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(successRateByCourse),
+                datasets: [{
+                    label: 'Taux de réussite (%)',
+                    data: Object.values(successRateByCourse),
+                    backgroundColor: 'rgba(46, 204, 113, 0.8)'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: { callback: (v) => v + '%' }
+                    }
+                }
+            }
+        });
+
+        (function () {
+            const select = document.getElementById('courseSelect');
+            const output = document.getElementById('courseSuccessRate');
+            if (!select || !output) return;
+
+            async function refreshRate(code) {
+                if (!code) {
+                    output.textContent = '—';
+                    return;
+                }
+                try {
+                    const resp = await fetch(`/admin/cours/${encodeURIComponent(code)}/taux-reussite`);
+                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                    const value = await resp.json();
+                    const num = (typeof value === 'number') ? value : Number(value);
+                    output.textContent = isFinite(num) ? (num.toFixed(2) + '%') : '—';
+                } catch (e) {
+                    output.textContent = '—';
+                }
+            }
+
+            select.addEventListener('change', () => refreshRate(select.value));
+        })();
+    </script>
+</div>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Spécialités - Admin Centre Formation</title>
+    <th:block th:replace="~{admin/layout :: head(title='Spécialités')}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{admin/layout :: body}">
+        <div th:fragment="content">
+
+            <!-- Page Header -->
+            <div class="page-header card fade-in-slide mb-4">
+                <div class="header-content d-flex justify-content-between align-items-center">
+                    <div class="header-title">
+                        <h1><i class="bi bi-award me-2"></i>Gestion des Spécialités</h1>
+                        <p>Administrez et gérez les spécialités du centre de formation</p>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stats-badge">
+                            <i class="bi bi-award-fill"></i>
+                            <span th:text="${specialites != null ? specialites.size() + ' spécialité(s)' : '0 spécialité(s)'}">0 spécialité(s)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages de succès -->
+            <div th:if="${param.success}" class="alert alert-success alert-modern fade-in-slide">
+                <i class="bi bi-check-circle-fill"></i>
+                <div>
+                    <strong>Succès !</strong>
+                    <span th:if="${param.success == 'ajout'}">Spécialité ajoutée avec succès !</span>
+                    <span th:if="${param.success == 'modification'}">Spécialité modifiée avec succès !</span>
+                    <span th:if="${param.success == 'suppression'}">Spécialité supprimée avec succès !</span>
+                </div>
+                <button type="button" class="alert-close" data-bs-dismiss="alert"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <!-- Formulaire d'ajout -->
+            <div class="card form-card-modern fade-in-slide mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Ajouter une spécialité</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/specialites/ajouter}" th:object="${specialite}" method="post">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Nom</label>
+                                <input type="text" th:field="*{nom}" class="form-control" placeholder="Informatique" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Description</label>
+                                <input type="text" th:field="*{description}" class="form-control" placeholder="Description de la spécialité">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-outline-secondary btn-modern"><i class="bi bi-check-circle me-1"></i>Ajouter</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tableau des spécialités -->
+            <div class="card table-card-modern fade-in-slide">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Liste des spécialités</h5>
+                    <span class="badge bg-primary" th:text="${specialites != null ? specialites.size() + ' spécialité(s)' : '0 spécialité(s)'}">0 spécialité(s)</span>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${specialites.empty}" class="text-center py-5">
+                        <i class="bi bi-award display-1 text-muted"></i>
+                        <p class="h5 text-muted mt-3">Aucune spécialité trouvée</p>
+                        <p class="text-muted">Ajoutez la première spécialité en utilisant le formulaire ci-dessus</p>
+                    </div>
+                    <div th:unless="${specialites.empty}" class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nom</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="specialite : ${specialites}">
+                                    <td th:text="${specialite.id}"></td>
+                                    <td><span class="badge bg-info" th:text="${specialite.nom}"></span></td>
+                                    <td th:text="${specialite.description}"></td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a th:href="@{/admin/specialites/modifier/{id}(id=${specialite.id})}" class="btn btn-warning btn-sm"><i class="bi bi-pencil me-1"></i></a>
+                                            <a th:href="@{/admin/specialites/supprimer/{id}(id=${specialite.id})}" class="btn btn-danger btn-sm" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette spécialité ?')"><i class="bi bi-trash me-1"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Script pour alertes -->
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    document.querySelectorAll('.alert-close').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const alert = this.closest('.alert');
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => { alert.style.display = 'none'; }, 300);
+                        });
+                    });
+                    setTimeout(() => {
+                        document.querySelectorAll('.alert').forEach(alert => {
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => { alert.style.display = 'none'; }, 300);
+                        });
+                    }, 5000);
+                });
+            </script>
+        </div>
+    </th:block>
+</body>
+</html>

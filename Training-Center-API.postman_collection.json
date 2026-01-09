@@ -1,0 +1,258 @@
+{
+	"info": {
+		"name": "Training Center API - Authentication",
+		"description": "Collection complète pour tester l'API d'authentification JWT",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Login - Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:2203/api/login",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "2203",
+							"path": ["api", "login"]
+						},
+						"description": "Authentification avec le compte administrateur. Retourne un token JWT à utiliser dans les autres requêtes."
+					},
+					"response": [
+						{
+							"name": "Success Response",
+							"originalRequest": {
+								"method": "POST",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+								},
+								"url": "http://localhost:2203/api/login"
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"body": "{\n  \"username\": \"admin\",\n  \"email\": \"admin@formation.com\",\n  \"role\": \"ADMIN\",\n  \"token\": \"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInJvbGVzIjoiQURNSU4iLCJpYXQiOjE3MDMyNDAwMDAsImV4cCI6MTcwMzMyNjQwMH0.xyz123\",\n  \"message\": \"Authentification réussie\",\n  \"success\": true\n}"
+						}
+					]
+				},
+				{
+					"name": "Login - Formateur",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"formateur\",\n  \"password\": \"formateur123\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:2203/api/login",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "2203",
+							"path": ["api", "login"]
+						},
+						"description": "Authentification avec le compte formateur"
+					}
+				},
+				{
+					"name": "Login - Étudiant",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"etudiant\",\n  \"password\": \"etudiant123\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:2203/api/login",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "2203",
+							"path": ["api", "login"]
+						},
+						"description": "Authentification avec le compte étudiant"
+					}
+				},
+				{
+					"name": "Login - Invalid Credentials",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"wrong\",\n  \"password\": \"wrong\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:2203/api/login",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "2203",
+							"path": ["api", "login"]
+						},
+						"description": "Test avec des identifiants invalides (doit retourner 401)"
+					},
+					"response": [
+						{
+							"name": "Error Response",
+							"originalRequest": {
+								"method": "POST",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"username\": \"wrong\",\n  \"password\": \"wrong\"\n}"
+								}
+							},
+							"status": "Unauthorized",
+							"code": 401,
+							"body": "{\n  \"username\": null,\n  \"email\": null,\n  \"role\": null,\n  \"token\": null,\n  \"message\": \"Nom d'utilisateur ou mot de passe incorrect\",\n  \"success\": false\n}"
+						}
+					]
+				},
+				{
+					"name": "Validate Token",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"description": "Token JWT obtenu lors du login"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:2203/api/validate-token",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "2203",
+							"path": ["api", "validate-token"]
+						},
+						"description": "Valider un token JWT. Remplacez {{token}} par votre token réel."
+					}
+				},
+				{
+					"name": "Get Current User Info",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"description": "Token JWT"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:2203/api/me",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "2203",
+							"path": ["api", "me"]
+						},
+						"description": "Récupérer les informations de l'utilisateur actuellement connecté"
+					}
+				}
+			]
+		},
+		{
+			"name": "Public Endpoints",
+			"item": [
+				{
+					"name": "Test Public Endpoint",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:2203/api/test/public",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "2203",
+							"path": ["api", "test", "public"]
+						},
+						"description": "Endpoint public accessible sans authentification"
+					}
+				}
+			]
+		},
+		{
+			"name": "Protected Endpoints",
+			"item": [
+				{
+					"name": "Test Protected Endpoint",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"description": "Token JWT requis"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:2203/api/test/protected",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "2203",
+							"path": ["api", "test", "protected"]
+						},
+						"description": "Endpoint protégé nécessitant un token JWT valide"
+					}
+				},
+				{
+					"name": "Test Protected - Without Token",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:2203/api/test/protected",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "2203",
+							"path": ["api", "test", "protected"]
+						},
+						"description": "Test sans token - doit retourner 401 Unauthorized"
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:2203",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string",
+			"description": "JWT Token - sera rempli automatiquement après le login"
+		}
+	]
+}

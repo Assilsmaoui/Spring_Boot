@@ -1,0 +1,35 @@
+ <div th:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Users</h1>
+        <div class="text-muted">Total : <span class="fw-semibold" th:text="${totalUsers}">0</span></div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header">Overview</div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="stats-card info">
+                        <i class="bi bi-people"></i>
+                        <div class="count" th:text="${totalUsers}">0</div>
+                        <div class="label">Total users</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stats-card success">
+                        <i class="bi bi-check-circle"></i>
+                        <div class="count" th:text="${activeUsers}">0</div>
+                        <div class="label">Active</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stats-card warning">
+                        <i class="bi bi-slash-circle"></i>
+                        <div class="count" th:text="${inactiveUsers}">0</div>
+                        <div class="label">Inactive</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

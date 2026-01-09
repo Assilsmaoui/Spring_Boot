@@ -1,0 +1,36 @@
+<div th:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Profil</h1>
+            <p class="text-muted mb-0">Informations du compte connecté</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle me-3" style="width: 56px; height: 56px; background: #3498db; color: #fff;">
+                            <i class="bi bi-person-fill" style="font-size: 28px;"></i>
+                        </span>
+                        <div>
+                            <div class="text-muted small">Utilisateur</div>
+                            <div class="h5 mb-0" th:text="${username != null ? username : '—'}">—</div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="text-muted small">Rôles</div>
+                    <div class="mt-2" th:if="${roles != null and !roles.isEmpty()}">
+                        <span class="badge bg-primary me-1" th:each="r : ${roles}" th:text="${r}">ROLE_ADMIN</span>
+                    </div>
+                    <div class="text-muted" th:if="${roles == null or roles.isEmpty()}">—</div>
+                </div>
+            </div>
+        </div>
+
+   
+    </div>
+</div>

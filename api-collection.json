@@ -1,0 +1,80 @@
+{
+  "name": "Training Center - API Auth",
+  "description": "Collection de tests pour l'API d'authentification",
+  "requests": [
+    {
+      "name": "1. Login - Admin",
+      "method": "POST",
+      "url": "http://localhost:2203/api/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "username": "admin",
+        "password": "admin123"
+      },
+      "description": "Authentification avec le compte admin"
+    },
+    {
+      "name": "2. Login - Formateur",
+      "method": "POST",
+      "url": "http://localhost:2203/api/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "username": "formateur",
+        "password": "formateur123"
+      },
+      "description": "Authentification avec le compte formateur"
+    },
+    {
+      "name": "3. Login - Étudiant",
+      "method": "POST",
+      "url": "http://localhost:2203/api/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "username": "etudiant",
+        "password": "etudiant123"
+      },
+      "description": "Authentification avec le compte étudiant"
+    },
+    {
+      "name": "4. Validate Token",
+      "method": "GET",
+      "url": "http://localhost:2203/api/validate-token",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOKEN_HERE"
+      },
+      "description": "Valider un token JWT"
+    },
+    {
+      "name": "5. Get Current User",
+      "method": "GET",
+      "url": "http://localhost:2203/api/me",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOKEN_HERE"
+      },
+      "description": "Récupérer les informations de l'utilisateur connecté"
+    },
+    {
+      "name": "6. Test Public Endpoint",
+      "method": "GET",
+      "url": "http://localhost:2203/api/test/public",
+      "headers": {},
+      "description": "Tester un endpoint public (sans authentification)"
+    },
+    {
+      "name": "7. Test Protected Endpoint",
+      "method": "GET",
+      "url": "http://localhost:2203/api/test/protected",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOKEN_HERE"
+      },
+      "description": "Tester un endpoint protégé (avec authentification)"
+    }
+  ],
+  "note": "Remplacez 'YOUR_TOKEN_HERE' par le token reçu lors du login"
+}

@@ -1,0 +1,418 @@
+<div th:fragment="content">
+    <style>
+        .tab-content {
+            background: white;
+            border-radius: 0 0 12px 12px;
+            padding: 30px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        .nav-tabs {
+            border-bottom: 2px solid #dee2e6;
+        }
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6c757d;
+            font-weight: 500;
+            padding: 12px 25px;
+            border-radius: 8px 8px 0 0;
+            margin-right: 5px;
+        }
+        .nav-tabs .nav-link:hover {
+            border: none;
+            color: #3498db;
+        }
+        .nav-tabs .nav-link.active {
+            color: #3498db;
+            background-color: white;
+            border: none;
+            border-bottom: 3px solid #3498db;
+            font-weight: 600;
+        }
+        .form-tab {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .btn-tab-next {
+            background: #3498db;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            border: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .btn-tab-next:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        .btn-tab-submit {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            border: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .btn-tab-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+        }
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .form-section h5 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            display: inline-block;
+        }
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            color: #95a5a6;
+        }
+        .step.active {
+            color: #3498db;
+            font-weight: 600;
+        }
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #ecf0f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+        .step.active .step-number {
+            background: #3498db;
+            color: white;
+        }
+        .step-line {
+            width: 50px;
+            height: 2px;
+            background: #ecf0f1;
+            margin: 0 10px;
+        }
+        
+        /* Amélioration des champs requis */
+        .required-field::after {
+            content: " *";
+            color: #e74c3c;
+        }
+        
+        /* Style pour les messages d'erreur */
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        .has-error .form-control {
+            border-color: #e74c3c;
+        }
+    </style>
+
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-2">Ajouter un Nouveau Cours</h1>
+            <p class="text-muted mb-0">Remplissez les informations du cours en plusieurs étapes</p>
+        </div>
+        <a th:href="@{/admin/cours}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+
+    <!-- Indicateur d'étapes -->
+    <div class="step-indicator">
+        <div class="step active" id="step1-indicator">
+            <div class="step-number">1</div>
+            <span>Informations de base</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" id="step2-indicator">
+            <div class="step-number">2</div>
+            <span>Assignation</span>
+        </div>
+    </div>
+
+    <!-- Formulaire avec tabs -->
+    <div class="form-tab">
+        <ul class="nav nav-tabs" id="coursTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="info-tab" data-bs-toggle="tab" 
+                        data-bs-target="#info" type="button" role="tab" onclick="showTab('info')">
+                    <i class="fas fa-info-circle me-2"></i>Informations
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="assign-tab" data-bs-toggle="tab" 
+                        data-bs-target="#assign" type="button" role="tab" onclick="showTab('assign')">
+                    <i class="fas fa-users me-2"></i>Assignation
+                </button>
+            </li>
+        </ul>
+        
+        <form th:action="@{/admin/cours/ajouter}" th:object="${cours}" method="post" id="coursForm">
+            <div class="tab-content" id="coursTabsContent">
+                <!-- Tab 1: Informations de base -->
+                <div class="tab-pane fade show active" id="info" role="tabpanel">
+                    <div class="form-section">
+                        <h5><i class="fas fa-graduation-cap me-2"></i>Informations du Cours</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="code" class="form-label required-field">Code du cours</label>
+                                    <input type="text" class="form-control" id="code" 
+                                           th:field="*{code}" required
+                                           placeholder="Ex: INF101" onblur="validateCode()">
+                                    <div class="error-message" id="code-error">Le code est requis (format: 3 lettres + 3 chiffres)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="titre" class="form-label required-field">Titre du cours</label>
+                                    <input type="text" class="form-control" id="titre" 
+                                           th:field="*{titre}" required
+                                           placeholder="Ex: Programmation Java" onblur="validateTitre()">
+                                    <div class="error-message" id="titre-error">Le titre est requis</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea class="form-control" id="description" 
+                                      th:field="*{description}" rows="4"
+                                      placeholder="Description détaillée du cours..."></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="coefficient" class="form-label required-field">Coefficient</label>
+                                    <input type="number" class="form-control" id="coefficient" 
+                                           th:field="*{coefficient}" min="1" max="10" required
+                                           placeholder="1 à 10" onblur="validateCoefficient()">
+                                    <div class="error-message" id="coefficient-error">Le coefficient est requis (1-10)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="semestre" class="form-label required-field">Semestre</label>
+                                    <select class="form-select" id="semestre" 
+                                            th:field="*{semestre}" required onchange="validateSemestre()">
+                                        <option value="">Sélectionner...</option>
+                                        <option value="1">Semestre 1</option>
+                                        <option value="2">Semestre 2</option>
+                                        <option value="3">Semestre 3</option>
+                                        <option value="4">Semestre 4</option>
+                                    </select>
+                                    <div class="error-message" id="semestre-error">Veuillez sélectionner un semestre</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Navigation entre tabs -->
+                    <div class="d-flex justify-content-between">
+                        <a th:href="@{/admin/cours}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Annuler
+                        </a>
+                        <button type="button" class="btn btn-tab-next" id="nextToAssign" onclick="validateStep1()">
+                            Suivant <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Tab 2: Assignation -->
+                <div class="tab-pane fade" id="assign" role="tabpanel">
+                    <div class="form-section">
+                        <h5><i class="fas fa-chalkboard-teacher me-2"></i>Assigner un Formateur</h5>
+                        <div class="mb-3">
+                            <label for="formateurId" class="form-label">Formateur</label>
+                            <select class="form-select" id="formateurId" th:field="*{formateurId}">
+                                <option value="">Sélectionner un formateur...</option>
+                                <option th:each="formateur : ${formateursList}" 
+                                        th:value="${formateur.id}" 
+                                        th:text="${formateur.nom + (formateur.specialite != null ? ' - ' + formateur.specialite : '')}">
+                                </option>
+                            </select>
+                            <div class="form-text">
+                                Laissez vide si le formateur n'est pas encore assigné
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h5><i class="fas fa-tags me-2"></i>Spécialité</h5>
+                        <div class="mb-3">
+                            <label for="specialiteId" class="form-label">Spécialité associée</label>
+                            <select class="form-select" id="specialiteId" th:field="*{specialiteId}">
+                                <option value="">Sélectionner une spécialité...</option>
+                                <option th:each="specialite : ${specialitesList}" 
+                                        th:value="${specialite.id}" 
+                                        th:text="${specialite.nom}">
+                                </option>
+                            </select>
+                            <div class="form-text">
+                                Optionnel - Permet de classer le cours par spécialité
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Navigation entre tabs -->
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="goToStep1()">
+                            <i class="fas fa-arrow-left me-2"></i> Retour
+                        </button>
+                        <button type="submit" class="btn btn-tab-submit">
+                            <i class="fas fa-check me-2"></i> Créer le Cours
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Fonctions de validation
+    function validateCode() {
+        const codeInput = document.getElementById('code');
+        const errorElement = document.getElementById('code-error');
+        const codeRegex = /^[A-Z]{3}\d{3}$/;
+        
+        if (!codeInput.value) {
+            showError(codeInput, errorElement, "Le code du cours est requis");
+            return false;
+        } else if (!codeRegex.test(codeInput.value)) {
+            showError(codeInput, errorElement, "Format invalide. Utilisez 3 lettres majuscules suivies de 3 chiffres (ex: INF101)");
+            return false;
+        } else {
+            clearError(codeInput, errorElement);
+            return true;
+        }
+    }
+    
+    function validateTitre() {
+        const titreInput = document.getElementById('titre');
+        const errorElement = document.getElementById('titre-error');
+        
+        if (!titreInput.value || titreInput.value.trim().length < 3) {
+            showError(titreInput, errorElement, "Le titre doit contenir au moins 3 caractères");
+            return false;
+        } else {
+            clearError(titreInput, errorElement);
+            return true;
+        }
+    }
+    
+    function validateCoefficient() {
+        const coeffInput = document.getElementById('coefficient');
+        const errorElement = document.getElementById('coefficient-error');
+        const value = parseInt(coeffInput.value);
+        
+        if (!coeffInput.value || isNaN(value) || value < 1 || value > 10) {
+            showError(coeffInput, errorElement, "Le coefficient doit être un nombre entre 1 et 10");
+            return false;
+        } else {
+            clearError(coeffInput, errorElement);
+            return true;
+        }
+    }
+    
+    function validateSemestre() {
+        const semestreInput = document.getElementById('semestre');
+        const errorElement = document.getElementById('semestre-error');
+        
+        if (!semestreInput.value) {
+            showError(semestreInput, errorElement, "Veuillez sélectionner un semestre");
+            return false;
+        } else {
+            clearError(semestreInput, errorElement);
+            return true;
+        }
+    }
+    
+    function showError(input, errorElement, message) {
+        input.classList.add('is-invalid');
+        input.classList.remove('is-valid');
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+    }
+    
+    function clearError(input, errorElement) {
+        input.classList.remove('is-invalid');
+        input.classList.add('is-valid');
+        errorElement.style.display = 'none';
+    }
+    
+    function validateStep1() {
+        const isCodeValid = validateCode();
+        const isTitreValid = validateTitre();
+        const isCoeffValid = validateCoefficient();
+        const isSemestreValid = validateSemestre();
+        
+        if (isCodeValid && isTitreValid && isCoeffValid && isSemestreValid) {
+            // Afficher le tab suivant
+            const assignTab = new bootstrap.Tab(document.getElementById('assign-tab'));
+            assignTab.show();
+            
+            // Mettre à jour l'indicateur d'étapes
+            document.getElementById('step1-indicator').classList.remove('active');
+            document.getElementById('step2-indicator').classList.add('active');
+        } else {
+            // Revenir au premier tab s'il y a des erreurs
+            const infoTab = new bootstrap.Tab(document.getElementById('info-tab'));
+            infoTab.show();
+            alert('Veuillez corriger les erreurs avant de continuer');
+        }
+    }
+    
+    function goToStep1() {
+        const infoTab = new bootstrap.Tab(document.getElementById('info-tab'));
+        infoTab.show();
+        
+        // Mettre à jour l'indicateur d'étapes
+        document.getElementById('step2-indicator').classList.remove('active');
+        document.getElementById('step1-indicator').classList.add('active');
+    }
+    
+    function showTab(tabName) {
+        if (tabName === 'assign') {
+            // Avant d'afficher le tab assign, valider le tab info
+            validateStep1();
+        }
+    }
+    
+    // Initialisation (attendre que bootstrap.bundle soit chargé par admin/layout)
+    window.addEventListener('load', function() {
+        if (typeof bootstrap === 'undefined') {
+            return;
+        }
+
+        const triggerTabList = [].slice.call(document.querySelectorAll('#coursTabs button'));
+        triggerTabList.forEach(function (triggerEl) {
+            var tabTrigger = new bootstrap.Tab(triggerEl);
+            triggerEl.addEventListener('click', function (event) {
+                event.preventDefault();
+                tabTrigger.show();
+            });
+        });
+    });
+</script>

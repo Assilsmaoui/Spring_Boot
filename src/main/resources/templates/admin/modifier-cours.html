@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier Cours - Admin Centre Formation</title>
+    <th:block th:replace="~{admin/layout :: head(title='Modifier Cours')}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{admin/layout :: body}">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="page-header card fade-in-slide">
+                <div class="header-content">
+                    <div class="header-title">
+                        <h1><i class="bi bi-book me-2"></i>Modifier le cours</h1>
+                        <p>Modifier les informations du cours</p>
+                    </div>
+                    <div class="header-stats">
+                        <a th:href="@{/admin/cours}" class="btn btn-outline-secondary btn-modern">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Retour
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages de succès ou d'erreur -->
+            <div th:if="${param.success}" class="alert alert-success alert-modern fade-in-slide">
+                <i class="bi bi-check-circle-fill"></i>
+                <div>
+                    <strong>Succès !</strong>
+                    <span>Cours modifié avec succès !</span>
+                </div>
+                <button type="button" class="alert-close" data-bs-dismiss="alert">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <!-- Formulaire de modification -->
+            <div class="card form-card-modern fade-in-slide">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Informations du cours</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/cours/modifier/{code}(code=${cours.code})}"
+                          th:object="${cours}" method="post">
+                        
+                        <!-- Informations de base -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label class="form-label">Code</label>
+                                <input type="text" th:field="*{code}" 
+                                       class="form-control bg-light" 
+                                       id="code" 
+                                       readonly>
+                                <div class="form-text text-muted">
+                                    <small>Le code ne peut pas être modifié</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Coefficient</label>
+                                <input type="number" th:field="*{coefficient}" 
+                                       class="form-control" 
+                                       id="coefficient" 
+                                       min="1" 
+                                       required>
+                                <div class="form-text text-muted">
+                                    <small>Valeur du coefficient</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Semestre</label>
+                                <select class="form-select" id="semestre" th:field="*{semestre}" required>
+                                    <option value="">Sélectionner un semestre</option>
+                                    <option value="1">Semestre 1</option>
+                                    <option value="2">Semestre 2</option>
+                                    <option value="3">Semestre 3</option>
+                                    <option value="4">Semestre 4</option>
+                                    <option value="5">Semestre 5</option>
+                                    <option value="6">Semestre 6</option>
+                                </select>
+                                <div class="form-text text-muted">
+                                    <small>Semestre d'enseignement</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Informations du cours -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Titre</label>
+                                <input type="text" th:field="*{titre}" 
+                                       class="form-control" 
+                                       id="titre" 
+                                       required>
+                                <div class="form-text text-muted">
+                                    <small>Titre complet du cours</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Description</label>
+                                <textarea th:field="*{description}" 
+                                          class="form-control" 
+                                          id="description" 
+                                          rows="3"
+                                          placeholder="Description du cours..."></textarea>
+                                <div class="form-text text-muted">
+                                    <small>Description détaillée du cours</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Assignations -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Formateur</label>
+                                <select class="form-select" id="formateur" th:field="*{formateurId}">
+                                    <option value="">-- Sans formateur --</option>
+                                    <option th:each="formateur : ${formateursList}"
+                                            th:value="${formateur.id}"
+                                            th:text="${formateur.nom + (formateur.specialite != null ? ' - ' + formateur.specialite : '')}"
+                                            th:selected="${cours.formateurId} == ${formateur.id}">
+                                    </option>
+                                </select>
+                                <div class="form-text text-muted">
+                                    <small>Formateur assigné au cours</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Spécialité</label>
+                                <select class="form-select" id="specialite" th:field="*{specialiteId}">
+                                    <option value="">-- Sans spécialité --</option>
+                                    <option th:each="specialite : ${specialitesList}"
+                                            th:value="${specialite.id}"
+                                            th:text="${specialite.nom}"
+                                            th:selected="${cours.specialiteId} == ${specialite.id}">
+                                    </option>
+                                </select>
+                                <div class="form-text text-muted">
+                                    <small>Spécialité associée</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="d-flex gap-3">
+                                    <button type="submit" class="btn btn-outline-secondary btn-modern">
+                                        <i class="bi bi-check-circle me-2"></i>
+                                        Enregistrer les modifications
+                                    </button>
+                                    <a th:href="@{/admin/cours}" class="btn btn-outline-secondary btn-modern">
+                                        <i class="bi bi-x-circle me-2"></i>
+                                        Annuler
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Informations complémentaires -->
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card fade-in-slide">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Informations complémentaires</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="avatar bg-info text-white rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-book"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1" th:text="${cours.titre}"></h6>
+                                    <small class="text-muted" th:text="${cours.code}"></small>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-6">
+                                    <small class="text-muted">Inscriptions</small>
+                                    <p class="mb-0">
+                                        <span class="badge bg-primary" th:text="${@coursService.getNombreInscriptionsByCours(cours.code)}"></span>
+                                    </p>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Coefficient</small>
+                                    <p class="mb-0" th:text="${cours.coefficient != null ? cours.coefficient : 'Non défini'}"></p>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-6">
+                                    <small class="text-muted">Semestre</small>
+                                    <p class="mb-0" th:text="${cours.semestre != null ? 'S' + cours.semestre : 'Non défini'}"></p>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Formateur</small>
+                                    <p class="mb-0">
+                                        <span th:if="${cours.formateurNom != null}" th:text="${cours.formateurNom}"></span>
+                                        <span th:unless="${cours.formateurNom != null}" class="text-muted">Non assigné</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+               
+            </div>
+
+            <!-- Script pour le dismiss des alertes -->
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    // Fermeture des alertes
+                    document.querySelectorAll('.alert-close').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const alert = this.closest('.alert');
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => {
+                                alert.style.display = 'none';
+                            }, 300);
+                        });
+                    });
+                    
+                    // Auto-dismiss après 5 secondes
+                    setTimeout(() => {
+                        document.querySelectorAll('.alert').forEach(alert => {
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => {
+                                alert.style.display = 'none';
+                            }, 300);
+                        });
+                    }, 5000);
+                });
+            </script>
+        </div>
+    </th:block>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier Étudiant - Admin Centre Formation</title>
+    <th:block th:replace="~{admin/layout :: head(title='Modifier Étudiant')}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{admin/layout :: body}">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="page-header card fade-in-slide">
+                <div class="header-content">
+                    <div class="header-title">
+                        <h1><i class="bi bi-person-gear me-2"></i>Modifier l'étudiant</h1>
+                        <p>Modifier les informations de l'étudiant</p>
+                    </div>
+                    <div class="header-stats">
+                        <a th:href="@{/admin/etudiants}" class="btn btn-outline-secondary btn-modern">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Retour
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages de succès ou d'erreur -->
+            <div th:if="${param.success}" class="alert alert-success alert-modern fade-in-slide">
+                <i class="bi bi-check-circle-fill"></i>
+                <div>
+                    <strong>Succès !</strong>
+                    <span>Étudiant modifié avec succès !</span>
+                </div>
+                <button type="button" class="alert-close" data-bs-dismiss="alert">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <!-- Formulaire de modification -->
+            <div class="card form-card-modern fade-in-slide">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Informations de l'étudiant</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/etudiants/modifier/{id}(id=${etudiant.id})}" 
+                          th:object="${etudiant}" method="post">
+                        
+                        <!-- Informations de base -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label class="form-label">Matricule</label>
+                                <input type="text" th:field="*{matricule}" 
+                                       class="form-control" 
+                                       id="matricule" 
+                                       required>
+                                <div class="form-text text-muted">
+                                    <small>Identifiant unique de l'étudiant</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Date d'inscription</label>
+                                <input type="text" class="form-control bg-light" 
+                                       th:value="${#temporals.format(etudiant.dateInscription, 'dd/MM/yyyy')}" 
+                                       readonly disabled>
+                                <div class="form-text text-muted">
+                                    <small>Date de création</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Nom</label>
+                                <input type="text" th:field="*{nom}" 
+                                       class="form-control" 
+                                       id="nom" 
+                                       required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Prénom</label>
+                                <input type="text" th:field="*{prenom}" 
+                                       class="form-control" 
+                                       id="prenom" 
+                                       required>
+                            </div>
+                        </div>
+
+                        <!-- Informations de contact -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" th:field="*{email}" 
+                                       class="form-control" 
+                                       id="email" 
+                                       required>
+                                <div class="form-text text-muted">
+                                    <small>Email institutionnel de l'étudiant</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Groupe</label>
+                                <select th:field="*{groupeId}" class="form-select" id="groupe" required>
+                                    <option value="">Sélectionner un groupe</option>
+                                    <option th:each="groupe : ${groupes}" 
+                                            th:value="${groupe.id}" 
+                                            th:text="${groupe.nom}"
+                                            th:selected="${etudiant.groupeId} == ${groupe.id}">
+                                    </option>
+                                </select>
+                                <div class="form-text text-muted">
+                                    <small>Groupe d'appartenance</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="d-flex gap-3">
+                                    <button type="submit" class="btn btn-outline-secondary btn-modern">
+                                        <i class="bi bi-check-circle me-2"></i>
+                                        Enregistrer 
+                                    </button>
+                                    <a th:href="@{/admin/etudiants}" class="btn btn-outline-secondary btn-modern">
+                                        <i class="bi bi-x-circle me-2"></i>
+                                        Annuler
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Informations complémentaires -->
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card fade-in-slide">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Informations complémentaires</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="avatar bg-primary text-white rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                    <span th:text="${etudiant.nom.substring(0,1) + etudiant.prenom.substring(0,1)}"></span>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1" th:text="${etudiant.nom + ' ' + etudiant.prenom}"></h6>
+                                    <small class="text-muted" th:text="${etudiant.email}"></small>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-6">
+                                    <small class="text-muted">Matricule</small>
+                                    <p class="mb-0" th:text="${etudiant.matricule}"></p>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Date inscription</small>
+                                    <p class="mb-0" th:text="${#temporals.format(etudiant.dateInscription, 'dd/MM/yyyy')}"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card fade-in-slide">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Avertissements</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-warning alert-modern mb-0">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                                <div>
+                                    <strong>Attention !</strong>
+                                    <p class="mb-0"><small>La modification des informations de l'étudiant peut affecter son accès au système. Assurez-vous de la validité des informations avant de sauvegarder.</small></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Script pour le dismiss des alertes -->
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    // Fermeture des alertes
+                    document.querySelectorAll('.alert-close').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const alert = this.closest('.alert');
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => {
+                                alert.style.display = 'none';
+                            }, 300);
+                        });
+                    });
+                    
+                    // Auto-dismiss après 5 secondes
+                    setTimeout(() => {
+                        document.querySelectorAll('.alert').forEach(alert => {
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => {
+                                alert.style.display = 'none';
+                            }, 300);
+                        });
+                    }, 5000);
+                });
+            </script>
+        </div>
+    </th:block>
+</body>
+</html>

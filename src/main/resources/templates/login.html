@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connexion - Training Center</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <style>
+    :root {
+      --primary: #6366f1;       /* Indigo principal */
+      --primary-dark: #4f46e5;
+      --secondary: #a78bfa;
+      --bg: #0f172a;            /* Slate 950 */
+      --card-bg: #1e293b;       /* Slate 800 */
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --glow: rgba(99, 102, 241, 0.3);
+      --shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 960px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Colonne gauche - Infos */
+    .info-panel {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, #4338ca 100%);
+      padding: 3.5rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .info-panel::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.12) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      padding: 0.6rem 1.2rem;
+      border-radius: 50px;
+      border: 1px solid rgba(255,255,255,0.2);
+      font-weight: 600;
+      color: white;
+      margin-bottom: 2rem;
+    }
+
+    .logo-badge img {
+      border-radius: 50%;
+      background: white;
+      padding: 4px;
+    }
+
+    .info-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      line-height: 1.1;
+      color: white;
+    }
+
+    .info-text {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      margin-bottom: 2rem;
+    }
+
+    .features-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .features-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .features-list li i {
+      color: var(--secondary);
+      font-size: 1.3rem;
+    }
+
+    /* Colonne droite - Formulaire */
+    .form-panel {
+      padding: 3.5rem 3rem;
+      background: var(--card-bg);
+    }
+
+    .form-title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: white;
+    }
+
+    .form-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 2.5rem;
+    }
+
+    .form-control {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      transition: all 0.3s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25);
+      background: #1e293b;
+    }
+
+    .form-control::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-group-text {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 10px 0 0 10px;
+    }
+
+    .btn-login {
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border: none;
+      font-weight: 700;
+      padding: 0.85rem 1.5rem;
+      border-radius: 12px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5);
+    }
+
+    .form-check-input:checked {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .link-forgot {
+      color: var(--secondary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .link-forgot:hover {
+      color: var(--secondary);
+      text-decoration: underline;
+    }
+
+    .alert {
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 992px) {
+      .info-panel {
+        border-bottom: 1px solid var(--border);
+        padding: 3rem 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+
+
+  <!-- Script pour afficher/masquer le mot de passe -->
+  <script>
+    document.getElementById('togglePassword').addEventListener('click', function () {
+      const passwordInput = document.getElementById('password');
+      const icon = this.querySelector('i');
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+      } else {
+        passwordInput.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+      }
+    });
+  </script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connexion - Training Center</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <style>
+    :root {
+      --bg: #f8fafc;              /* Très clair, presque blanc */
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #3b82f6;         /* Bleu vif */
+      --primary-dark: #2563eb;
+      --accent: #f472b6;          /* Rose corail */
+      --success: #10b981;
+      --border: #e2e8f0;
+      --shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+      --glow: rgba(59, 130, 246, 0.15);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .login-wrapper {
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+    }
+
+    .login-card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Petit effet décoratif subtil */
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 20%, var(--glow) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .logo-container {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.8rem;
+      font-weight: bold;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.25);
+    }
+
+    .title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 2.5rem;
+      font-size: 1.05rem;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      transition: all 0.3s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 0.25rem var(--glow);
+      outline: none;
+    }
+
+    .input-group-text {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-right: none;
+      border-radius: 12px 0 0 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-login {
+      background: linear-gradient(90deg, var(--primary), #60a5fa);
+      border: none;
+      font-weight: 700;
+      padding: 0.9rem;
+      border-radius: 12px;
+      transition: all 0.3s;
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(59, 130, 246, 0.4);
+    }
+
+    .form-check-input:checked {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .forgot-link {
+      color: var(--primary);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+      color: var(--primary-dark);
+    }
+
+    .alert {
+      border-radius: 12px;
+      font-size: 0.95rem;
+    }
+
+    .footer-links {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-wrapper">
+    <div class="login-card">
+
+      <!-- Logo + Titre -->
+      <div class="logo-container">
+        <div class="logo">
+          TC
+        </div>
+        <!-- Alternative : <img th:src="@{/images/logo.png}" alt="Logo" width="64" height="64" class="logo"> -->
+      </div>
+
+      <h1 class="title">Training Center</h1>
+      <p class="subtitle">Connectez-vous pour accéder à votre espace formation</p>
+
+      <!-- Messages -->
+      <div th:if="${param.error}" class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Identifiants incorrects. Veuillez réessayer.
+      </div>
+
+      
+
+      <!-- Formulaire -->
+      <form th:action="@{/perform_login}" method="post">
+        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+        <div class="mb-4">
+          <label for="username" class="form-label">Identifiant ou email</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              class="form-control"
+              placeholder="votre@email.com"
+              autocomplete="username"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="password" class="form-label">Mot de passe</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              class="form-control"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              required
+            />
+            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="remember" name="remember-me">
+            <label class="form-check-label" for="remember">Se souvenir de moi</label>
+          </div>
+          <a href="/forgot-password" class="forgot-link">Mot de passe oublié ?</a>
+        </div>
+
+        <button type="submit" class="btn btn-login w-100">
+          <i class="bi bi-box-arrow-in-right me-2"></i> Se connecter
+        </button>
+      </form>
+
+      <!-- Liens supplémentaires -->
+      <div class="footer-links">
+        Pas encore inscrit ? <a href="/register">Créer un compte</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Script toggle password -->
+  <script>
+    document.getElementById('togglePassword').addEventListener('click', function () {
+      const input = document.getElementById('password');
+      const icon = this.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+      }
+    });
+  </script>
+
+</body>
+</html>

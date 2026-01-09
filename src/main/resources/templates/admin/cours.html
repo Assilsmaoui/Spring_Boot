@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Cours - Admin Centre Formation</title>
+    <th:block th:replace="~{admin/layout :: head(title='Cours')}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{admin/layout :: body}">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="page-header card fade-in-slide">
+                <div class="header-content">
+                    <div class="header-title">
+                        <h1><i class="bi bi-book me-2"></i>Gestion des Cours</h1>
+                        <p>Administrez et gérez les cours du centre de formation</p>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stats-badge">
+                            <i class="bi bi-book-fill"></i>
+                            <span th:if="${coursList != null}" th:text="${coursList.size() + ' cours' + (coursList.size() > 1 ? 's' : '')}">
+                                0 cours
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages de succès -->
+            <div th:if="${param.success}" class="alert alert-success alert-modern fade-in-slide">
+                <i class="bi bi-check-circle-fill"></i>
+                <div>
+                    <strong>Succès !</strong>
+                    <span th:if="${param.success == 'ajout'}">Cours ajouté avec succès !</span>
+                    <span th:if="${param.success == 'modification'}">Cours modifié avec succès !</span>
+                    <span th:if="${param.success == 'suppression'}">Cours supprimé avec succès !</span>
+                </div>
+                <button type="button" class="alert-close" data-bs-dismiss="alert">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <!-- Statistiques -->
+          <!-- Formulaire Ajouter un Nouveau Cours -->
+<div class="card fade-in-slide mb-4">
+    <div class="card-body">
+        <div th:fragment="content">
+            <!-- Copier tout le code que tu as fourni ici, depuis <style> jusqu'au <script> -->
+                
+        </div>
+    </div>
+</div>
+            <!-- Bouton Ajouter -->
+            <div class="card fade-in-slide mb-4">
+                <div class="card-body text-center">
+                    <a th:href="@{/admin/cours/ajouter}" class="btn btn-outline-secondary btn-modern">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Ajouter un nouveau cours
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recherche -->
+            <div class="card search-card-modern fade-in-slide">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Rechercher un cours</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/cours/rechercher}" method="get" class="row g-3 align-items-center">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" name="titre" 
+                                       class="form-control" 
+                                       placeholder="Rechercher par titre, code ou formateur..." 
+                                       th:value="${recherche}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary btn-modern">
+                                    <i class="bi bi-search me-2"></i>
+                                    Rechercher
+                                </button>
+                                <a th:href="@{/admin/cours}" class="btn btn-outline-secondary btn-modern">
+                                    <i class="bi bi-arrow-clockwise me-2"></i>
+                                    Reset
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tableau des cours -->
+            <div class="card table-card-modern fade-in-slide">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i> Liste des cours</h5>
+                    <div class="badge bg-primary" th:if="${coursList != null}" 
+                         th:text="${coursList.size() + ' cours' + (coursList.size() > 1 ? 's' : '')}">
+                        0 cours
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${coursList == null or coursList.empty}" class="text-center py-5">
+                        <i class="bi bi-book display-1 text-muted"></i>
+                        <p class="h5 text-muted mt-3">Aucun cours trouvé</p>
+                        <p class="text-muted">Ajoutez le premier cours en cliquant sur le bouton "Ajouter un nouveau cours"</p>
+                    </div>
+                    
+                    <div th:unless="${coursList == null or coursList.empty}" class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Cours</th>
+                                    <th>Code</th>
+                                    <th>Coefficient</th>
+                                    <th>Semestre</th>
+                                    <th>Formateur</th>
+                                    <th>Inscriptions</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="cours : ${coursList}">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar bg-info text-white rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                <i class="bi bi-book"></i>
+                                            </div>
+                                            <div>
+                                                <strong th:text="${cours.titre}"></strong>
+                                                <br>
+                                                <small class="text-muted" th:text="${cours.specialiteNom != null ? cours.specialiteNom : 'Non spécifiée'}"></small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted" th:text="${cours.code}"></span>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted" th:text="${cours.coefficient != null ? cours.coefficient : 'Non défini'}"></span>
+                                    </td>
+                                    <td th:text="${cours.semestre != null ? 'S' + cours.semestre : 'Non défini'}"></td>
+                                    <td>
+                                        <span th:if="${cours.formateurNom != null}" class="text-muted" th:text="${cours.formateurNom}"></span>
+                                        <span th:unless="${cours.formateurNom != null}" class="badge bg-secondary">Non assigné</span>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <span class="badge bg-primary" th:text="${@coursService.getNombreInscriptionsByCours(cours.code)}"></span>
+                                            <small class="text-muted d-block" style="font-size: 0.8rem;">étudiants</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a th:href="@{/admin/cours/modifier/{code}(code=${cours.code})}" 
+                                               class="btn btn-sm btn-warning">
+                                                <i class="bi bi-pencil me-1"></i>
+                                                
+                                            </a>
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-danger"
+                                                    onclick="confirmerSuppression(this)"
+                                                    th:attr="data-code=${cours.code}, data-titre=${cours.titre}">
+                                                <i class="bi bi-trash me-1"></i>
+                                                
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Script pour le dismiss des alertes -->
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    // Fermeture des alertes
+                    document.querySelectorAll('.alert-close').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const alert = this.closest('.alert');
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => {
+                                alert.style.display = 'none';
+                            }, 300);
+                        });
+                    });
+                    
+                    // Auto-dismiss après 5 secondes
+                    setTimeout(() => {
+                        document.querySelectorAll('.alert').forEach(alert => {
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => {
+                                alert.style.display = 'none';
+                            }, 300);
+                        });
+                    }, 5000);
+
+                    // Auto-submit search on Enter
+                    document.querySelector('input[name="titre"]')?.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            this.form.submit();
+                        }
+                    });
+                });
+
+                // Confirmation de suppression
+                function confirmerSuppression(button) {
+                    const code = button.getAttribute('data-code');
+                    const titre = button.getAttribute('data-titre');
+                    
+                    if (confirm('Êtes-vous sûr de vouloir supprimer le cours "' + titre + '" ?')) {
+                        window.location.href = '/admin/cours/supprimer/' + code;
+                    }
+                }
+            </script>
+        </div>
+    </th:block>
+</body>
+</html>

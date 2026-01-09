@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier Groupe</title>
+    <th:block th:replace="~{admin/layout :: head(title='Modifier Groupe')}"></th:block>
+
+
+</head>
+
+<body>
+<th:block th:replace="~{admin/layout :: body}">
+<div th:fragment="content">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header card fade-in-slide">
+        <div class="header-content">
+            <div class="header-title">
+                <h1><i class="bi bi-pencil-square me-2"></i>Modifier le Groupe</h1>
+                <p>Modification des informations du groupe</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div th:if="${success}" class="alert alert-modern alert-success fade-in-slide">
+        <i class="bi bi-check-circle-fill"></i>
+        <span th:text="${success}"></span>
+        <button class="alert-close"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-modern fade-in-slide">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span th:text="${error}"></span>
+        <button class="alert-close"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="card form-card-modern fade-in-slide">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="bi bi-pencil-square me-2"></i>
+                Modifier le Groupe
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <form th:object="${groupe}"
+                  th:action="@{/admin/modifier/{id}(id=${groupe.id})}"
+                  method="post">
+
+                <input type="hidden" th:field="*{id}">
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Nom du groupe</label>
+                        <input type="text" class="form-control"
+                               th:field="*{nom}"
+                               readonly
+                               placeholder="Ex : Groupe A, TD1"
+                               required>
+                        <div class="form-text">Le nom ne peut pas être modifié</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Description</label>
+                        <input type="text" class="form-control"
+                               th:field="*{description}"
+                               placeholder="Description du groupe">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Cours affectés</label>
+                <select class="form-select" multiple size="5" th:field="*{coursCodes}">
+    <option th:each="c : ${coursList}"
+            th:value="${c.code}"
+            th:text="${c.titre}">
+    </option>
+</select>
+
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-secondary btn-modern">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Enregistrer les modifications
+                    </button>
+
+                    <a th:href="@{/admin/groupes}"
+                       class="btn btn-outline-secondary btn-modern">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+</th:block>
+
+</body>
+</html>

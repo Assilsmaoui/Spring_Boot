@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier Spécialité - Admin Centre Formation</title>
+    <th:block th:replace="~{admin/layout :: head(title='Modifier Spécialité')}"></th:block>
+</head>
+
+<body>
+<th:block th:replace="~{admin/layout :: body}">
+<div th:fragment="content">
+
+    <!-- Page Header -->
+    <div class="page-header card fade-in-slide">
+        <div class="header-content">
+            <div class="header-title">
+                <h1><i class="bi bi-diagram-3 me-2"></i>Modifier la spécialité</h1>
+                <p>Modifier les informations de la spécialité</p>
+            </div>
+            <div class="header-stats">
+                <a th:href="@{/admin/specialites}" class="btn btn-outline-secondary btn-modern">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Retour
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div th:if="${param.success}" class="alert alert-success alert-modern fade-in-slide">
+        <i class="bi bi-check-circle-fill"></i>
+        <div>
+            <strong>Succès !</strong>
+            <span>Spécialité modifiée avec succès !</span>
+        </div>
+        <button type="button" class="alert-close" data-bs-dismiss="alert">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <div th:if="${param.error}" class="alert alert-danger alert-modern fade-in-slide">
+        <i class="bi bi-x-circle-fill"></i>
+        <div>
+            <strong>Erreur !</strong>
+            <span>Une erreur est survenue lors de la modification.</span>
+        </div>
+        <button type="button" class="alert-close" data-bs-dismiss="alert">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="card form-card-modern fade-in-slide">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">
+                <i class="bi bi-pencil-square me-2"></i>Informations de la spécialité
+            </h5>
+        </div>
+
+        <div class="card-body">
+            <form th:action="@{/admin/specialites/modifier/{id}(id=${specialite.id})}"
+                  th:object="${specialite}" method="post">
+
+                <input type="hidden" th:field="*{id}">
+
+                <!-- Champs -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Nom de la spécialité</label>
+                        <input type="text"
+                               th:field="*{nom}"
+                               class="form-control"
+                               placeholder="Nom de la spécialité"
+                               required>
+                        <div class="form-text text-muted">
+                            <small>Nom officiel de la spécialité</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Description</label>
+                        <input type="text"
+                               th:field="*{description}"
+                               class="form-control"
+                               placeholder="Description de la spécialité">
+                        <div class="form-text text-muted">
+                            <small>Description optionnelle</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-outline-secondary btn-modern">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Enregistrer les modifications
+                            </button>
+                            <a th:href="@{/admin/specialites}" class="btn btn-outline-secondary btn-modern">
+                                <i class="bi bi-x-circle me-2"></i>
+                                Annuler
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Script alert -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.alert-close').forEach(button => {
+                button.addEventListener('click', function () {
+                    const alert = this.closest('.alert');
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateX(100px)';
+                    setTimeout(() => {
+                        alert.style.display = 'none';
+                    }, 300);
+                });
+            });
+
+            setTimeout(() => {
+                document.querySelectorAll('.alert').forEach(alert => {
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateX(100px)';
+                    setTimeout(() => {
+                        alert.style.display = 'none';
+                    }, 300);
+                });
+            }, 5000);
+        });
+    </script>
+
+</div>
+</th:block>
+</body>
+</html>

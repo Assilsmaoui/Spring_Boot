@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier Formateur - Admin Centre Formation</title>
+    <th:block th:replace="~{admin/layout :: head(title='Modifier Formateur')}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{admin/layout :: body}">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="page-header card fade-in-slide">
+                <div class="header-content">
+                    <div class="header-title">
+                        <h1><i class="bi bi-person-gear me-2"></i>Modifier le formateur</h1>
+                        <p>Modifier les informations du formateur</p>
+                    </div>
+                    <div class="header-stats">
+                        <a th:href="@{/admin/formateurs}" class="btn btn-outline-secondary btn-modern">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Retour
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages de succès ou d'erreur -->
+            <div th:if="${param.success}" class="alert alert-success alert-modern fade-in-slide">
+                <i class="bi bi-check-circle-fill"></i>
+                <div>
+                    <strong>Succès !</strong>
+                    <span>Formateur modifié avec succès !</span>
+                </div>
+                <button type="button" class="alert-close" data-bs-dismiss="alert">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <!-- Formulaire de modification -->
+            <div class="card form-card-modern fade-in-slide">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Informations du formateur</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/formateurs/modifier/{id}(id=${formateur.id})}" 
+                          th:object="${formateur}" method="post">
+                        
+                        <!-- Informations de base -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label">Nom complet</label>
+                                <input type="text" th:field="*{nom}" 
+                                       class="form-control" 
+                                       id="nom" 
+                                       placeholder="Nom complet"
+                                       required>
+                                <div class="form-text text-muted">
+                                    <small>Nom et prénom du formateur</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Spécialité</label>
+                                <input type="text" th:field="*{specialite}" 
+                                       class="form-control" 
+                                       id="specialite" 
+                                       placeholder="Spécialité"
+                                       required>
+                                <div class="form-text text-muted">
+                                    <small>Domaine d'expertise</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Date de création</label>
+                                <input type="text" class="form-control bg-light" 
+                                       th:value="${#temporals.format(formateur.dateCreation, 'dd/MM/yyyy')}" 
+                                       readonly disabled>
+                                <div class="form-text text-muted">
+                                    <small>Date d'ajout au système</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Informations de contact -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" th:field="*{email}" 
+                                       class="form-control" 
+                                       id="email" 
+                                       placeholder="email@centre-formation.tn"
+                                       required>
+                                <div class="form-text text-muted">
+                                    <small>Email professionnel</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="d-flex gap-3">
+                                    <button type="submit" class="btn btn-outline-secondary btn-modern">
+                                        <i class="bi bi-check-circle me-2"></i>
+                                        Enregistrer les modifications
+                                    </button>
+                                    <a th:href="@{/admin/formateurs}" class="btn btn-outline-secondary btn-modern">
+                                        <i class="bi bi-x-circle me-2"></i>
+                                        Annuler
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Informations complémentaires -->
+          
+
+            <!-- Script pour le dismiss des alertes -->
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    // Fermeture des alertes
+                    document.querySelectorAll('.alert-close').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const alert = this.closest('.alert');
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => {
+                                alert.style.display = 'none';
+                            }, 300);
+                        });
+                    });
+                    
+                    // Auto-dismiss après 5 secondes
+                    setTimeout(() => {
+                        document.querySelectorAll('.alert').forEach(alert => {
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => {
+                                alert.style.display = 'none';
+                            }, 300);
+                        });
+                    }, 5000);
+                });
+            </script>
+        </div>
+    </th:block>
+</body>
+</html>

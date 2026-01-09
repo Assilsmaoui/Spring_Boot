@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des Groupes - Admin Centre Formation</title>
+    <th:block th:replace="~{admin/layout :: head(title='Groupes')}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{admin/layout :: body}">
+        <div th:fragment="content">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Gestion des Groupes</h1>
+                <div class="text-muted" th:text="${groupes.size() + ' groupe(s)'}"></div>
+            </div>
+            
+            <!-- Messages de succès -->
+            <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:if="${param.success == 'ajout'}">✅ Groupe ajouté avec succès!</span>
+                <span th:if="${param.success == 'modification'}">✅ Groupe modifié avec succès!</span>
+                <span th:if="${param.success == 'suppression'}">✅ Groupe supprimé avec succès!</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Formulaire d'ajout -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Créer un groupe</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/groupes/ajouter}" th:object="${groupe}" method="post">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="form-label">Nom</label>
+                                <input type="text" th:field="*{nom}" class="form-control" placeholder="TP1, TP2, etc." required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Capacité</label>
+                                <input type="number" th:field="*{capacite}" class="form-control" placeholder="30" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Spécialité</label>
+                                <select class="form-select" th:field="*{specialite}">
+                                    <option value="">-- Sélectionner une spécialité --</option>
+                                    <option th:each="specialite : ${specialites}" 
+                                            th:value="${specialite.id}" 
+                                            th:text="${specialite.nom}"></option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success mt-3">Créer</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tableau des groupes -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5>Liste des groupes</h5>
+                    <span class="badge bg-primary" th:text="${groupes.size() + ' groupe(s)'}"></span>
+                </div>
+                <div class="card-body">
+                    <div th:if="${groupes.empty}" class="alert alert-info">
+                        Aucun groupe trouvé. Créez le premier groupe ci-dessus.
+                    </div>
+                    
+                    <table th:unless="${groupes.empty}" class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nom</th>
+                                <th>Capacité</th>
+                                <th>Étudiants inscrits</th>
+                                <th>Spécialité</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="groupe : ${groupes}">
+                                <td th:text="${groupe.id}"></td>
+                                <td>
+                                    <span class="badge bg-info" th:text="${groupe.nom}"></span>
+                                </td>
+                                <td th:text="${groupe.capacite}"></td>
+                                <td th:text="${groupe.etudiants != null ? groupe.etudiants.size() : 0}"></td>
+                                <td th:text="${groupe.specialite != null ? groupe.specialite.nom : 'Non spécifiée'}"></td>
+                                <td>
+                                    <a th:href="@{/admin/groupes/details/{id}(id=${groupe.id})}" 
+                                       class="btn btn-info btn-sm">Détails</a>
+                                    <a th:href="@{/admin/groupes/modifier/{id}(id=${groupe.id})}" 
+                                       class="btn btn-warning btn-sm">Modifier</a>
+                                    <a th:href="@{/admin/groupes/supprimer/{id}(id=${groupe.id})}" 
+                                       class="btn btn-danger btn-sm" 
+                                       onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce groupe ?')">Supprimer</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</body>
+</html>

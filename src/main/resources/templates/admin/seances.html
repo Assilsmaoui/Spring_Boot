@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Séances - Admin Centre Formation</title>
+    <th:block th:replace="~{admin/layout :: head(title='Séances')}"></th:block>
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+</head>
+<body>
+    <th:block th:replace="~{admin/layout :: body}">
+        <div th:fragment="content">
+
+            <!-- Page Header -->
+            <div class="page-header card fade-in-slide">
+                <div class="header-content">
+                    <div class="header-title">
+                        <h1><i class="bi bi-calendar-check me-2"></i>Gestion des Séances</h1>
+                        <p>Administrez et planifiez les séances du centre de formation</p>
+                    </div>
+                    <div class="header-stats">
+                        <div class="stats-badge">
+                            <i class="bi bi-calendar-event-fill"></i>
+                            <span th:if="${seances != null}" th:text="${seances.size() + ' séance(s)'}">0 séance(s)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages de succès / erreur -->
+            <div th:if="${success}" class="alert alert-success alert-modern fade-in-slide">
+                <i class="bi bi-check-circle-fill"></i>
+                <div><strong>Succès !</strong> <span th:text="${success}"></span></div>
+                <button type="button" class="alert-close" data-bs-dismiss="alert"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div th:if="${error}" class="alert alert-danger alert-modern fade-in-slide">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div><strong>Erreur !</strong> <span th:text="${error}"></span></div>
+                <button type="button" class="alert-close" data-bs-dismiss="alert"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <!-- Filtre par groupe -->
+         
+
+            <!-- Formulaire d'ajout -->
+            <div class="card form-card-modern fade-in-slide mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Planifier une séance</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/seances/ajouter}" th:object="${seance}" method="post">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Cours</label>
+                                <select class="form-select select2" th:field="*{coursCode}" required>
+                                    <option value="">-- Sélectionner un cours --</option>
+                                    <option th:each="cours : ${coursList}" 
+                                            th:value="${cours.code}" 
+                                            th:text="${cours.code + ' - ' + cours.titre}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Début</label>
+                                <input type="datetime-local" class="form-control" th:field="*{dateHeureDebut}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Fin</label>
+                                <input type="datetime-local" class="form-control" th:field="*{dateHeureFin}" required>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Salle</label>
+                                <input type="text" class="form-control" th:field="*{salle}" placeholder="Salle A1" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Formateur</label>
+                                <select class="form-select select2" th:field="*{formateurId}" required>
+                                    <option value="">-- Sélectionner un formateur --</option>
+                                    <option th:each="f : ${formateursList}" th:value="${f.id}" th:text="${f.nom}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Groupe (classe)</label>
+                                <select class="form-select select2" th:field="*{groupeId}">
+                                    <option value="">-- Tous les groupes --</option>
+                                    <option th:each="g : ${groupesList}" th:value="${g.id}" th:text="${g.nom}"></option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-outline-secondary btn-modern"><i class="bi bi-check-circle me-1"></i>Planifier</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tableau des séances -->
+            <div class="card table-card-modern fade-in-slide">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Liste des séances</h5>
+                    <span class="badge bg-primary" th:text="${seances != null ? seances.size() + ' séance(s)' : '0 séance(s)'}"></span>
+                </div>
+                <div class="card-body p-0">
+                    <div th:if="${seances == null or seances.empty}" class="text-center py-5">
+                        <i class="bi bi-calendar-event display-1 text-muted"></i>
+                        <p class="h5 text-muted mt-3">Aucune séance trouvée</p>
+                        <p class="text-muted">Ajoutez la première séance en utilisant le formulaire ci-dessus</p>
+                    </div>
+                    <div th:unless="${seances == null or seances.empty}" class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Cours</th>
+                                    <th>Date</th>
+                                    <th>Heure</th>
+                                    <th>Salle</th>
+                                    <th>Formateur</th>
+                                    <th>Groupe</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="seance : ${seances}">
+                                    <td th:text="${seance.id}"></td>
+                                    <td>
+                                        <strong th:text="${seance.coursCode}"></strong><br>
+                                        <small th:text="${seance.coursTitre}" class="text-muted"></small>
+                                    </td>
+                                    <td th:text="${#temporals.format(seance.dateHeureDebut, 'dd/MM/yyyy')}"></td>
+                                    <td th:text="${#temporals.format(seance.dateHeureDebut, 'HH:mm') + ' - ' + #temporals.format(seance.dateHeureFin, 'HH:mm')}"></td>
+                                    <td th:text="${seance.salle}"></td>
+                                    <td th:text="${seance.formateurNom}"></td>
+                                    <td th:text="${seance.groupeNom != null ? seance.groupeNom : '--'}"></td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a th:href="@{/admin/seances/modifier/{id}(id=${seance.id})}" class="btn btn-warning btn-sm"><i class="bi bi-pencil me-1"></i></a>
+                                            <a th:href="@{/admin/seances/supprimer/{id}(id=${seance.id})}" class="btn btn-danger btn-sm" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette séance ?')"><i class="bi bi-trash me-1"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scripts -->
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+            <!-- Select2 JS -->
+            <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    // Initialiser Select2
+                    $('.select2').select2({ width: '100%' });
+
+                    // Fermeture alertes
+                    document.querySelectorAll('.alert-close').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const alert = this.closest('.alert');
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => { alert.style.display = 'none'; }, 300);
+                        });
+                    });
+
+                    // Auto-dismiss alertes
+                    setTimeout(() => {
+                        document.querySelectorAll('.alert').forEach(alert => {
+                            alert.style.opacity = '0';
+                            alert.style.transform = 'translateX(100px)';
+                            setTimeout(() => { alert.style.display = 'none'; }, 300);
+                        });
+                    }, 5000);
+                });
+            </script>
+        </div>
+    </th:block>
+</body>
+</html>
